@@ -1,8 +1,13 @@
 <?php
 
 use App\Http\Controllers\BranchController;
+use App\Http\Controllers\BranchPriceController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ServiceCategoryController;
+use App\Http\Controllers\ServiceController;
 use App\Models\Branch;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +22,15 @@ Route::middleware(['auth', 'verified', 'branch.active'])->group(function () {
     Route::get('/branches/{branch:code}/orders/{order}', fn (Branch $branch): never => abort(404))
         ->middleware('branch.access')
         ->name('branches.orders.show');
+
+    Route::resource('customers', CustomerController::class)->except('show');
+
+    Route::middleware('can:manage-master-data')->group(function () {
+        Route::resource('service-categories', ServiceCategoryController::class)->except('show');
+        Route::resource('services', ServiceController::class)->except('show');
+        Route::resource('branch-prices', BranchPriceController::class)->except('show');
+        Route::resource('payment-methods', PaymentMethodController::class)->except('show');
+    });
 });
 
 Route::middleware('auth')->group(function () {

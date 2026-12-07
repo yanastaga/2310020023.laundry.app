@@ -1,0 +1,30 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\ServiceCategory;
+use Illuminate\Database\Seeder;
+
+class ServiceCategorySeeder extends Seeder
+{
+    public function run(): void
+    {
+        $categories = [
+            ['name' => 'Kiloan', 'description' => 'Laundry sistem kiloan', 'sort_order' => 1],
+            ['name' => 'Satuan', 'description' => 'Laundry per item', 'sort_order' => 2],
+            ['name' => 'Sepatu', 'description' => 'Perawatan sepatu', 'sort_order' => 3],
+            ['name' => 'Karpet', 'description' => 'Cuci karpet', 'sort_order' => 4],
+        ];
+
+        foreach ($categories as $category) {
+            ServiceCategory::updateOrCreate(
+                ['name' => $category['name']],
+                [
+                    'description' => $category['description'],
+                    'sort_order' => $category['sort_order'],
+                    'is_active' => true,
+                ],
+            );
+        }
+    }
+}

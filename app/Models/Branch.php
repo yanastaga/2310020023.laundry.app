@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['code', 'name', 'phone', 'email', 'address', 'timezone', 'is_active'])]
 class Branch extends Model
@@ -19,5 +20,10 @@ class Branch extends Model
         return $this->belongsToMany(User::class, 'user_branches')
             ->withPivot('is_default')
             ->withTimestamps();
+    }
+
+    public function servicePrices(): HasMany
+    {
+        return $this->hasMany(BranchServicePrice::class);
     }
 }

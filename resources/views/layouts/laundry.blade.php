@@ -15,6 +15,14 @@
                     <a href="{{ route('dashboard') }}" aria-current="page" class="rounded-md bg-slate-800 px-3 py-2 font-medium">
                         Dashboard
                     </a>
+                    @can('manage-master-data')
+                        <p class="px-3 pt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">Master data</p>
+                        <a href="{{ route('service-categories.index') }}" class="rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800">Kategori layanan</a>
+                        <a href="{{ route('services.index') }}" class="rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800">Layanan</a>
+                        <a href="{{ route('branch-prices.index') }}" class="rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800">Harga cabang</a>
+                        <a href="{{ route('payment-methods.index') }}" class="rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800">Metode pembayaran</a>
+                    @endcan
+                    <a href="{{ route('customers.index') }}" class="rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800">Pelanggan</a>
                     <a href="{{ route('profile.edit') }}" class="rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800">
                         Profil
                     </a>
@@ -45,6 +53,23 @@
                         <p role="status" class="mb-5 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
                             {{ session('success') }}
                         </p>
+                    @endif
+
+                    @if (session('error'))
+                        <p role="alert" class="mb-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                            {{ session('error') }}
+                        </p>
+                    @endif
+
+                    @if ($errors->any())
+                        <div role="alert" class="mb-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                            <p class="font-semibold">Periksa kembali isian berikut.</p>
+                            <ul class="mt-2 list-inside list-disc">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
                     @endif
 
                     @error('branch_id')
