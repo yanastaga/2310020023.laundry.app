@@ -74,6 +74,13 @@ class ServiceController extends Controller
     public function destroy(Service $service): RedirectResponse
     {
         Gate::authorize('manage-master-data');
+
+        if ($service->orderItems()->exists()) {
+            $service->update(['is_active' => false]);
+
+            return to_route('services.index')->with('success', 'Layanan memiliki riwayat order, jadi dinonaktifkan agar nota lama tetap utuh.');
+        }
+
         $service->delete();
 
         return to_route('services.index')->with('success', 'Layanan dihapus.');

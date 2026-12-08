@@ -15,6 +15,9 @@
                     <a href="{{ route('dashboard') }}" aria-current="page" class="rounded-md bg-slate-800 px-3 py-2 font-medium">
                         Dashboard
                     </a>
+                    <p class="px-3 pt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">Kasir</p>
+                    <a href="{{ route('orders.index') }}" class="rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800">Daftar order</a>
+                    <a href="{{ route('orders.create') }}" class="rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800">Buat order baru</a>
                     @can('manage-master-data')
                         <p class="px-3 pt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">Master data</p>
                         <a href="{{ route('service-categories.index') }}" class="rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800">Kategori layanan</a>

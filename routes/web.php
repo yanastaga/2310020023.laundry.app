@@ -4,6 +4,7 @@ use App\Http\Controllers\BranchController;
 use App\Http\Controllers\BranchPriceController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceCategoryController;
@@ -22,6 +23,12 @@ Route::middleware(['auth', 'verified', 'branch.active'])->group(function () {
     Route::get('/branches/{branch:code}/orders/{order}', fn (Branch $branch): never => abort(404))
         ->middleware('branch.access')
         ->name('branches.orders.show');
+
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
+    Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::get('/orders/{order}/print', [OrderController::class, 'print'])->whereNumber('order')->name('orders.print');
 
     Route::resource('customers', CustomerController::class)->except('show');
 

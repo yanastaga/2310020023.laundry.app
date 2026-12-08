@@ -47,6 +47,12 @@ class CustomerController extends Controller
 
     public function destroy(Customer $customer): RedirectResponse
     {
+        if ($customer->orders()->exists()) {
+            $customer->update(['is_active' => false]);
+
+            return to_route('customers.index')->with('success', 'Pelanggan memiliki riwayat order, jadi dinonaktifkan agar data lama tetap utuh.');
+        }
+
         $customer->delete();
 
         return to_route('customers.index')->with('success', 'Pelanggan dihapus.');

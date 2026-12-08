@@ -42,4 +42,9 @@ class Service extends Model
     {
         return $this->hasMany(BranchServicePrice::class);
     }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
 }

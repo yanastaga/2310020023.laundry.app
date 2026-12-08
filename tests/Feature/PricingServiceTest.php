@@ -7,12 +7,17 @@ use App\Models\BranchServicePrice;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Services\PricingService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class PricingServiceTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_uses_service_base_price_when_branch_has_no_price(): void
     {
+        $this->travelTo(Carbon::parse('2026-06-01 12:00:00', 'Asia/Makassar'));
         [$branch, $service] = $this->branchAndService();
 
         $price = app(PricingService::class)->priceFor($branch->id, $service->id, now());
@@ -22,6 +27,7 @@ class PricingServiceTest extends TestCase
 
     public function test_uses_branch_price_when_requested_time_is_within_its_period(): void
     {
+        $this->travelTo(Carbon::parse('2026-06-01 12:00:00', 'Asia/Makassar'));
         [$branch, $service] = $this->branchAndService();
         BranchServicePrice::create([
             'branch_id' => $branch->id,
@@ -31,13 +37,14 @@ class PricingServiceTest extends TestCase
             'effective_until' => '2026-12-31 23:59:59',
         ]);
 
-        $price = app(PricingService::class)->priceFor($branch->id, $service->id, now()->setDate(2026, 6, 1));
+        $price = app(PricingService::class)->priceFor($branch->id, $service->id, now());
 
         $this->assertSame(8800, $price);
     }
 
     public function test_falls_back_to_base_price_before_branch_price_starts(): void
     {
+        $this->travelTo(Carbon::parse('2026-05-01 12:00:00', 'Asia/Makassar'));
         [$branch, $service] = $this->branchAndService();
         BranchServicePrice::create([
             'branch_id' => $branch->id,
@@ -46,13 +53,14 @@ class PricingServiceTest extends TestCase
             'effective_from' => '2026-06-01 00:00:00',
         ]);
 
-        $price = app(PricingService::class)->priceFor($branch->id, $service->id, now()->setDate(2026, 5, 1));
+        $price = app(PricingService::class)->priceFor($branch->id, $service->id, now());
 
         $this->assertSame(8000, $price);
     }
 
     public function test_falls_back_to_base_price_after_branch_price_expires(): void
     {
+        $this->travelTo(Carbon::parse('2026-06-01 12:00:00', 'Asia/Makassar'));
         [$branch, $service] = $this->branchAndService();
         BranchServicePrice::create([
             'branch_id' => $branch->id,
@@ -62,7 +70,7 @@ class PricingServiceTest extends TestCase
             'effective_until' => '2026-05-31 23:59:59',
         ]);
 
-        $price = app(PricingService::class)->priceFor($branch->id, $service->id, now()->setDate(2026, 6, 1));
+        $price = app(PricingService::class)->priceFor($branch->id, $service->id, now());
 
         $this->assertSame(8000, $price);
     }
