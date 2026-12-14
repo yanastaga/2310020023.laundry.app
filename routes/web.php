@@ -6,6 +6,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceCategoryController;
 use App\Http\Controllers\ServiceController;
@@ -29,6 +30,15 @@ Route::middleware(['auth', 'verified', 'branch.active'])->group(function () {
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
     Route::get('/orders/{order}/print', [OrderController::class, 'print'])->whereNumber('order')->name('orders.print');
+
+    Route::get('/production', [ProductionController::class, 'index'])->name('production.index');
+    Route::get('/production/orders/{order}', [ProductionController::class, 'show'])->whereNumber('order')->name('production.show');
+    Route::post('/production/orders/{order}/items/{item}/advance', [ProductionController::class, 'advance'])
+        ->whereNumber(['order', 'item'])->name('production.advance');
+    Route::post('/production/orders/{order}/items/{item}/regress', [ProductionController::class, 'regress'])
+        ->whereNumber(['order', 'item'])->name('production.regress');
+    Route::post('/production/orders/{order}/handover', [ProductionController::class, 'handover'])
+        ->whereNumber('order')->name('production.handover');
 
     Route::resource('customers', CustomerController::class)->except('show');
 

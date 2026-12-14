@@ -10,10 +10,30 @@ class ServiceCategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            ['name' => 'Kiloan', 'description' => 'Laundry sistem kiloan', 'sort_order' => 1],
-            ['name' => 'Satuan', 'description' => 'Laundry per item', 'sort_order' => 2],
-            ['name' => 'Sepatu', 'description' => 'Perawatan sepatu', 'sort_order' => 3],
-            ['name' => 'Karpet', 'description' => 'Cuci karpet', 'sort_order' => 4],
+            [
+                'name' => 'Kiloan',
+                'description' => 'Laundry sistem kiloan',
+                'sort_order' => 1,
+                'production_stages' => ['received', 'washing', 'drying', 'ironing', 'packing', 'quality_check', 'ready'],
+            ],
+            [
+                'name' => 'Satuan',
+                'description' => 'Laundry per item',
+                'sort_order' => 2,
+                'production_stages' => ['received', 'item_check', 'washing', 'ironing', 'packing', 'quality_check', 'ready'],
+            ],
+            [
+                'name' => 'Sepatu',
+                'description' => 'Perawatan sepatu',
+                'sort_order' => 3,
+                'production_stages' => ['received', 'item_check', 'washing', 'drying', 'finishing', 'packing', 'quality_check', 'ready'],
+            ],
+            [
+                'name' => 'Karpet',
+                'description' => 'Cuci karpet',
+                'sort_order' => 4,
+                'production_stages' => ['received', 'item_check', 'washing', 'drying', 'packing', 'quality_check', 'ready'],
+            ],
         ];
 
         foreach ($categories as $category) {
@@ -21,6 +41,7 @@ class ServiceCategorySeeder extends Seeder
                 ['name' => $category['name']],
                 [
                     'description' => $category['description'],
+                    'production_stages' => $category['production_stages'],
                     'sort_order' => $category['sort_order'],
                     'is_active' => true,
                 ],

@@ -1,5 +1,9 @@
 @extends('layouts.laundry')
 
+@php
+    use App\Services\ItemStatusService;
+@endphp
+
 @section('title', 'Detail Order')
 
 @section('content')
@@ -28,6 +32,35 @@
             </dl>
         </section>
     </div>
+
+    <section class="mb-5 rounded-lg border border-slate-200 bg-white p-5" aria-labelledby="production-status-heading">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="production-status-heading" class="font-semibold">Status Produksi</h2>
+            <a href="{{ route('production.show', $order) }}" class="text-sm font-medium text-blue-700 underline">Kelola produksi</a>
+        </div>
+
+        <div class="space-y-4">
+            @foreach ($order->items as $item)
+                @php
+                    $stages = app(ItemStatusService::class)->stagesFor($item);
+                    $currentIndex = array_search($item->status, $stages, true);
+                @endphp
+                <div class="space-y-2">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                        <span class="font-medium">{{ $item->service_name_snapshot }}</span>
+                        <span class="text-slate-600">{{ rtrim(rtrim(number_format((float) $item->quantity, 3, '.', ','), '0'), '.') }} {{ $item->unit_snapshot }}</span>
+                    </div>
+                    <ol class="flex gap-2 overflow-x-auto pb-1" aria-label="Tahapan {{ $item->service_name_snapshot }}">
+                        @foreach ($stages as $index => $stage)
+                            <li class="shrink-0 rounded px-2 py-1 text-xs {{ $index === $currentIndex ? 'bg-blue-700 font-semibold text-white' : ($currentIndex !== false && $index < $currentIndex ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600') }}">
+                                {{ ItemStatusService::LABELS[$stage] ?? $stage }}
+                            </li>
+                        @endforeach
+                    </ol>
+                </div>
+            @endforeach
+        </div>
+    </section>
 
     <section class="overflow-x-auto rounded-lg border bg-white">
         <table class="w-full text-left text-sm">

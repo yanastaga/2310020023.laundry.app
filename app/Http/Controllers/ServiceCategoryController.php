@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\OrderItem;
 use App\Models\ServiceCategory;
+use App\Services\ItemStatusService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ServiceCategoryController extends Controller
@@ -75,11 +78,32 @@ class ServiceCategoryController extends Controller
             'description' => ['nullable', 'string'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'is_active' => ['nullable', 'boolean'],
+            'production_stages' => ['required', 'array', 'min:3', 'max:'.count(ItemStatusService::LABELS)],
+            'production_stages.*' => ['required', 'string', 'distinct', Rule::in(array_keys(ItemStatusService::LABELS))],
         ]);
+
+        $selectedStages = $data['production_stages'];
+        $requiredStages = [
+            OrderItem::STATUS_RECEIVED,
+            OrderItem::STATUS_QUALITY_CHECK,
+            OrderItem::STATUS_READY,
+        ];
+
+        if (array_diff($requiredStages, $selectedStages) !== []) {
+            throw ValidationException::withMessages([
+                'production_stages' => 'Tahap Diterima, QC, dan Siap diambil wajib dipilih.',
+            ]);
+        }
+
+        $productionStages = array_values(array_filter(
+            array_keys(ItemStatusService::LABELS),
+            fn (string $stage): bool => in_array($stage, $selectedStages, true),
+        ));
 
         return [
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
+            'production_stages' => $productionStages,
             'sort_order' => $data['sort_order'] ?? 0,
             'is_active' => $request->boolean('is_active', $category === null),
         ];
