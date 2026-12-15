@@ -6,12 +6,14 @@ use App\Models\Branch;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PaymentMethod;
 use App\Models\Role;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\User;
 use App\Services\ItemStatusService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -30,6 +32,8 @@ class ProductionWorkflowTest extends TestCase
     private Service $shirtService;
 
     private User $cashier;
+
+    private PaymentMethod $qrisMethod;
 
     protected function setUp(): void
     {
@@ -98,6 +102,13 @@ class ProductionWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($this->cashier)->withSession(['active_branch_id' => $this->branch->id]);
+        $this->qrisMethod = PaymentMethod::query()->create([
+            'code' => 'QRIS',
+            'name' => 'QRIS',
+            'type' => 'qris',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
     }
 
     public function test_advance_creates_history_and_moves_order_to_in_process(): void
@@ -196,6 +207,12 @@ class ProductionWorkflowTest extends TestCase
         $this->assertSame(Order::STATUS_RECEIVED, $order->fresh()->status);
 
         $this->moveItemToReady($item);
+        $this->post(route('payments.store', $order), [
+            'payment_method_id' => $this->qrisMethod->id,
+            'amount' => $order->total_amount,
+            'idempotency_key' => (string) Str::uuid(),
+        ])->assertRedirect(route('orders.show', $order));
+
         $this->post(route('production.handover', $order))
             ->assertRedirect(route('orders.show', $order))
             ->assertSessionHas('success');

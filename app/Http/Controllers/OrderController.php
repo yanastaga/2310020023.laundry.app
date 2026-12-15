@@ -218,7 +218,14 @@ class OrderController extends Controller
     public function show(Request $request, Order $order): View
     {
         $this->authorizeOrderAccess($request, $order);
-        $order->load(['branch', 'customer', 'items.service.category', 'createdBy']);
+        $order->load([
+            'branch',
+            'customer',
+            'items.service.category',
+            'createdBy',
+            'payments.paymentMethod',
+            'payments.receivedBy',
+        ]);
 
         return view('orders.show', compact('order'));
     }
