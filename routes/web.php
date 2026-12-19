@@ -10,6 +10,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ServiceCategoryController;
 use App\Http\Controllers\ServiceController;
 use App\Models\Branch;
@@ -21,6 +22,13 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'verified', 'branch.active'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/sales', [ReportController::class, 'sales'])->name('reports.sales');
+    Route::get('/reports/sales/export', [ReportController::class, 'exportSales'])->name('reports.sales.export');
+    Route::get('/reports/by-service', [ReportController::class, 'byService'])->name('reports.by-service');
+    Route::get('/reports/by-payment-method', [ReportController::class, 'byPaymentMethod'])->name('reports.by-payment-method');
+    Route::get('/reports/by-branch', [ReportController::class, 'byBranch'])->name('reports.by-branch');
+    Route::get('/reports/receivables', [ReportController::class, 'receivables'])->name('reports.receivables');
     Route::post('/branch/switch', [BranchController::class, 'switch'])->name('branch.switch');
 
     Route::get('/branches/{branch:code}/orders/{order}', fn (Branch $branch): never => abort(404))

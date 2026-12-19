@@ -20,6 +20,8 @@
                     <a href="{{ route('orders.create') }}" class="rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800">Buat order baru</a>
                     <a href="{{ route('production.index') }}" class="rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800">Papan produksi</a>
                     <a href="{{ route('cash-sessions.index') }}" @class(['rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800', 'bg-slate-800' => request()->routeIs('cash-sessions.*')])>Sesi Kas</a>
+                    <p class="px-3 pt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">Laporan</p>
+                    <a href="{{ route('reports.index') }}" @class(['rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800', 'bg-slate-800' => request()->routeIs('reports.*')])>Laporan</a>
                     @can('manage-master-data')
                         <p class="px-3 pt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">Master data</p>
                         <a href="{{ route('service-categories.index') }}" class="rounded-md px-3 py-2 text-slate-200 hover:bg-slate-800">Kategori layanan</a>
